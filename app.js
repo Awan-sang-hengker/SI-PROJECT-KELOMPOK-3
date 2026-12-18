@@ -1,13 +1,6 @@
-/* =========================================================
-   Kantin Naura's Kitchen – app.js (Vanilla JavaScript)
-   Penyimpanan: localStorage | Hash sandi: Web Crypto SHA-256
-   ========================================================= */
 (function () {
   'use strict';
 
-  /* ---------------------------------------------------------
-     1. Konstanta & Penyimpanan
-     --------------------------------------------------------- */
   const KEY = {
     users: 'nk_users',
     residents: 'nk_residents',
@@ -55,7 +48,6 @@
     tulisRaw(key, JSON.stringify(data));
   }
 
-  /* Sesi disimpan di sessionStorage (hilang saat tab ditutup) */
   function bacaSesi() {
     try {
       const raw = window.sessionStorage.getItem(SESI_KEY);
@@ -79,9 +71,7 @@
     }
   }
 
-  /* ---------------------------------------------------------
-     2. Utilitas
-     --------------------------------------------------------- */
+
   const $ = function (id) { return document.getElementById(id); };
 
   function uid(prefix) {
@@ -186,9 +176,6 @@
     el.addEventListener('click', function () { clearTimeout(timer); hapus(); });
   }
 
-  /* ---------------------------------------------------------
-     3. Seed Data Awal
-     --------------------------------------------------------- */
   let kriptoTersedia = true;
 
   async function seedJikaPerlu() {
@@ -272,9 +259,7 @@
     tulisRaw(KEY.seeded, '1');
   }
 
-  /* ---------------------------------------------------------
-     4. Perhitungan Saldo (terpusat)
-     --------------------------------------------------------- */
+
   function dalamRentang(waktu, dari, sampai) {
     const tgl = String(waktu).slice(0, 10);
     return (!dari || tgl >= dari) && (!sampai || tgl <= sampai);
@@ -291,8 +276,6 @@
     }, 0);
   }
 
-  /* Saldo = Total Deposit - Total Transaksi Makanan.
-     Parameter opsional sampaiTanggal (YYYY-MM-DD) menghitung saldo sampai akhir tanggal tsb. */
   function hitungSaldoPenghuni(residentId, sampaiTanggal) {
     return totalDepositPenghuni(residentId, '', sampaiTanggal || '') -
       totalKonsumsiPenghuni(residentId, '', sampaiTanggal || '');
@@ -304,7 +287,6 @@
     return peta;
   }
 
-  /* Gabungan riwayat deposit & transaksi (terbaru di atas) */
   function gabungRiwayat(opsi) {
     const peta = petaPenghuni();
     const hasil = [];
@@ -348,9 +330,6 @@
     return '<td class="text-right nominal-keluar">- ' + formatRupiah(item.nominal) + '</td>';
   }
 
-  /* ---------------------------------------------------------
-     5. Hak Akses & Sesi
-     --------------------------------------------------------- */
   let tabAktif = 'ringkasan';
 
   function penggunaAdmin() {
@@ -465,9 +444,6 @@
     tampilToast('Anda sudah keluar.', 'info');
   }
 
-  /* ---------------------------------------------------------
-     6. Navigasi Tab (Pengelola)
-     --------------------------------------------------------- */
   function pindahTab(nama) {
     tabAktif = nama;
     document.querySelectorAll('.nav-link[data-tab]').forEach(function (b) {
@@ -517,9 +493,6 @@
     }), '-- Pilih menu --');
   }
 
-  /* ---------------------------------------------------------
-     7. Render: Ringkasan
-     --------------------------------------------------------- */
   function renderRingkasan() {
     const residents = ambil(KEY.residents);
     const transaksi = ambil(KEY.transactions);
@@ -543,9 +516,6 @@
     $('empty-aktivitas-terbaru').hidden = terbaru.length > 0;
   }
 
-  /* ---------------------------------------------------------
-     8. Data Penghuni (CRUD)
-     --------------------------------------------------------- */
   function renderPenghuni() {
     const residents = ambil(KEY.residents);
     $('tbody-penghuni').innerHTML = residents.map(function (r) {
@@ -731,9 +701,6 @@
     tampilToast(r.nama + ' sudah dihapus.', 'success');
   }
 
-  /* ---------------------------------------------------------
-     9. Deposit
-     --------------------------------------------------------- */
   function renderDeposit() {
     const peta = petaPenghuni();
     const daftar = ambil(KEY.deposits).slice().sort(function (a, b) { return b.waktu.localeCompare(a.waktu); });
@@ -779,9 +746,7 @@
       '. Saldo sekarang ' + formatRupiah(hitungSaldoPenghuni(r.id)) + '.', 'success', 5000);
   }
 
-  /* ---------------------------------------------------------
-     10. Daftar Menu (CRUD)
-     --------------------------------------------------------- */
+
   function renderMenu() {
     const menus = ambil(KEY.menus);
     $('tbody-menu').innerHTML = menus.map(function (m) {
@@ -873,9 +838,7 @@
     tampilToast('Menu "' + m.nama + '" sudah dihapus.', 'success');
   }
 
-  /* ---------------------------------------------------------
-     11. Transaksi Makanan
-     --------------------------------------------------------- */
+
   function perbaruiPreviewTransaksi() {
     const residentId = $('transaksi-penghuni').value;
     const preview = $('preview-saldo');
@@ -981,9 +944,6 @@
     el.hidden = false;
   }
 
-  /* ---------------------------------------------------------
-     12. Laporan & Rekapitulasi
-     --------------------------------------------------------- */
   function renderLaporan() {
     const dari = $('laporan-dari').value;
     const sampai = $('laporan-sampai').value;
@@ -1039,9 +999,6 @@
     return true;
   }
 
-  /* ---------------------------------------------------------
-     13. Portal Penghuni
-     --------------------------------------------------------- */
   function renderPenghuniPortal() {
     const r = penggunaPenghuni();
     if (!r) {
@@ -1073,7 +1030,6 @@
       return;
     }
 
-    /* Hanya data milik penghuni yang sedang masuk */
     const deposit = ambil(KEY.deposits).filter(function (d) {
       return d.residentId === r.id && dalamRentang(d.waktu, dari, sampai);
     }).sort(function (a, b) { return b.waktu.localeCompare(a.waktu); });
@@ -1096,9 +1052,7 @@
     $('empty-resident-transaksi').hidden = transaksi.length > 0;
   }
 
-  /* ---------------------------------------------------------
-     14. Modal Riwayat Penghuni
-     --------------------------------------------------------- */
+
   let elemenSebelumModal = null;
 
   function bukaModalRiwayat(id) {
@@ -1135,9 +1089,7 @@
     elemenSebelumModal = null;
   }
 
-  /* ---------------------------------------------------------
-     15. Pemasangan Event
-     --------------------------------------------------------- */
+   
   function pasangEvent() {
     $('login-form').addEventListener('submit', tanganiLogin);
 
@@ -1161,7 +1113,7 @@
       });
     });
 
-    /* Penghuni */
+
     $('form-penghuni').addEventListener('submit', simpanPenghuni);
     $('btn-batal-penghuni').addEventListener('click', resetFormPenghuni);
     $('tbody-penghuni').addEventListener('click', function (e) {
@@ -1173,10 +1125,10 @@
       else if (btn.dataset.action === 'riwayat-penghuni') bukaModalRiwayat(id);
     });
 
-    /* Deposit */
+
     $('form-deposit').addEventListener('submit', simpanDeposit);
 
-    /* Menu */
+
     $('form-menu').addEventListener('submit', simpanMenu);
     $('btn-batal-menu').addEventListener('click', resetFormMenu);
     $('tbody-menu').addEventListener('click', function (e) {
@@ -1186,7 +1138,7 @@
       else if (btn.dataset.action === 'hapus-menu') hapusMenu(btn.dataset.id);
     });
 
-    /* Transaksi */
+
     $('form-transaksi').addEventListener('submit', simpanTransaksi);
     ['transaksi-penghuni', 'transaksi-menu', 'transaksi-porsi', 'transaksi-kasbon'].forEach(function (id) {
       const ev = id === 'transaksi-porsi' ? 'input' : 'change';
@@ -1196,7 +1148,7 @@
       });
     });
 
-    /* Laporan */
+
     $('form-filter-laporan').addEventListener('submit', function (e) {
       e.preventDefault();
       if (!wajibAdmin()) return;
@@ -1207,7 +1159,7 @@
       if (renderLaporan()) window.print();
     });
 
-    /* Portal penghuni */
+
     $('form-filter-resident').addEventListener('submit', function (e) {
       e.preventDefault();
       renderPenghuniPortal();
@@ -1218,9 +1170,7 @@
     });
   }
 
-  /* ---------------------------------------------------------
-     16. Inisialisasi
-     --------------------------------------------------------- */
+
   const siap = (async function () {
     try {
       await seedJikaPerlu();
